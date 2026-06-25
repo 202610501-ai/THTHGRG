@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Space Era 2.0 - HTML Version</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* 커스텀 스크롤바 디자인 */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.5);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(56, 189, 248, 0.3);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(56, 189, 248, 0.6);
+    }
+    .scrollbar-thin {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(56, 189, 248, 0.3) rgba(15, 23, 42, 0.5);
+    }
+    /* 애니메이션 유틸리티 */
+    .animate-pulse-fast {
+      animation: pulse 1s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans select-none overflow-x-hidden min-h-screen flex flex-col">
+
+  <!-- 상단 통합 대시보드 -->
+  <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur sticky top-0 z-50 p-4">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+      
+      <!-- 로고 및 직함 -->
+      <div class="flex items-center gap-3">
+        <span class="text-3xl">🌌</span>
+        <div>
+          <h1 class="text-xl font-black tracking-wider bg-gradient-to-r from-cyan-400 to-indigo-400 bg-clip-text text-transparent">
+            스페이스 에라 2.0 (HTML)
+          </h1>
+          <p id="header-title-desc" class="text-xs text-slate-400 font-medium">
+            💼 시드머니를 구하는 아르바이트생
+          </p>
+        </div>
+      </div>
+
+      <!-- 지구 위기 통제 및 구출 종합 바 -->
+      <div class="flex flex-col w-full md:w-96 gap-1 bg-slate-950/70 p-3 rounded-xl border border-slate-800">
+        <div class="flex justify-between text-xs font-bold">
+          <span id="doom-text" class="text-amber-400">지구 위기 위협도: 0%</span>
+          <span id="rescued-text" class="text-cyan-400">우주 이주민: 0.00M / 100M 명</span>
+        </div>
+        <div class="w-full bg-slate-800 rounded-full h-4 overflow-hidden flex">
+          <div id="doom-bar" class="h-full bg-red-500 transition-all duration-300" style="width: 0%;"></div>
+          <div id="rescued-bar" class="h-full bg-cyan-400 transition-all duration-300" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <!-- 개인 자본 상태 및 체력 정보 -->
+      <div class="flex items-center gap-4 bg-slate-850 p-2.5 rounded-xl border border-slate-800">
+        <div class="text-right">
+          <div class="text-xs text-slate-400 font-bold">내 보유 현금</div>
+          <div id="cash-text" class="text-lg font-black text-amber-400">₩30,000</div>
+        </div>
+        <div class="border-l border-slate-700 pl-4">
+          <div id="energy-text" class="text-xs text-slate-400 font-bold">작업 에너지 100/100</div>
+          <div class="w-20 bg-slate-700 h-2 rounded-full mt-1 overflow-hidden">
+            <div id="energy-bar" class="bg-emerald-400 h-full transition-all duration-300" style="width: 100%;"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- 메인 게임 영역 -->
+  <main class="flex-1 max-w-7xl mx-auto w-full p-4 grid grid-cols-1 lg:grid-cols-4 gap-6">
+    
+    <!-- 왼쪽 사이드바 (메뉴 및 기부) -->
+    <section class="lg:col-span-1 flex flex-col gap-4">
+      <div class="bg-slate-900/70 p-4 rounded-xl border border-slate-800 flex flex-col gap-2" id="nav-buttons-container">
+        <!-- 네비게이션 버튼들은 JS에서 렌더링됩니다 -->
+      </div>
+
+      <!-- 친환경 지구 환경 복원 기부단 -->
+      <div class="bg-gradient-to-br from-teal-950 to-slate-900 p-4 rounded-xl border border-teal-800 shadow-lg">
+        <div class="flex items-center gap-2 mb-2">
+          <span class="text-2xl">🌍</span>
+          <div>
+            <h4 class="font-extrabold text-teal-400 text-sm">지구 위기 자선단 본부</h4>
+            <p class="text-[11px] text-slate-400">자금과 기술을 기부하여 지구를 수구하세요!</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 gap-2 mt-3">
+          <button onclick="donateForEarth('cash')" class="bg-emerald-900/80 hover:bg-emerald-800 text-white py-2 rounded font-bold text-xs transition">
+            💚 현금으로 구하기 (-₩5,000,000)
+          </button>
+          <button onclick="donateForEarth('science')" class="bg-violet-900/80 hover:bg-violet-800 text-white py-2 rounded font-bold text-xs transition">
+            🧬 기술로 정화하기 (-80 SP)
+          </button>
+        </div>
+        <p class="text-[10px] text-slate-500 text-center mt-2.5">
+          * 기부 효과는 소유하신 그린 에너지 사옥 성능에 연동되어 증강됩니다.
+        </p>
+      </div>
+
+      <!-- 소액 벤처 연구 럭키 상자 -->
+      <div class="bg-slate-900 p-4 rounded-xl border border-slate-800">
+        <div class="flex items-center gap-2 mb-2">
+          <span class="text-xl">🎁</span>
+          <div>
+            <h4 class="font-bold text-slate-300 text-xs">아이디어 연구 럭키 상자</h4>
+            <p class="text-[10px] text-slate-500">개봉금액: ₩10,000</p>
+          </div>
+        </div>
+        <button onclick="openLuckyBox()" class="w-full bg-slate-800 hover:bg-slate-750 text-slate-100 font-bold py-2 rounded text-xs transition">
+          상자 럭키 오픈
+        </button>
+      </div>
+    </section>
+
+    <!-- 중앙 핵심 콘텐츠 보드 -->
+    <section id="center-panel" class="lg:col-span-2 flex flex-col gap-4">
+      <!-- 탭 내용이 여기에 동적으로 렌더링됩니다 -->
+    </section>
+
+    <!-- 오른쪽 사이드바: 통신부 및 기업 보유 실시간 보고 -->
+    <section class="lg:col-span-1 flex flex-col gap-4">
+      <div class="bg-slate-900/50 p-4 rounded-xl border border-slate-800 flex flex-col h-full min-h-[350px]">
+        <h3 class="text-xs font-black text-slate-500 tracking-wider uppercase mb-3 flex items-center gap-1.5">
+          <span class="inline-block w-2 h-2 rounded-full bg-cyan-500 animate-ping"></span>
+          우주 연합 실시간 기지 보고서
+        </h3>
+
+        <!-- 로그 컨테이너 -->
+        <div id="logs-container" class="flex-1 overflow-y-auto max-h-[400px] flex flex-col gap-2.5 text-[11px] pr-1 scrollbar-thin">
+        </div>
+
+        <!-- 기업 통합 인력 상황실 -->
+        <div class="mt-4 pt-4 border-t border-slate-800 flex flex-col gap-1.5 text-xs text-slate-400 bg-slate-950/50 p-3 rounded-lg">
+          <div class="flex justify-between">
+            <span>계열사 소유 수:</span>
+            <span id="info-companies" class="font-bold text-amber-400">0개 법인</span>
+          </div>
+          <div class="flex justify-between">
+            <span>통합 과학 성과:</span>
+            <span id="info-science" class="font-bold text-violet-400">0 SP</span>
+          </div>
+          <div class="flex justify-between">
+            <span>자동 로봇 공정진:</span>
+            <span id="info-engineers" class="font-bold text-slate-200">0명 대기</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 푸터 -->
+  <footer class="border-t border-slate-900 bg-slate-950 py-4 text-center text-[11px] text-slate-600 mt-auto">
+    <p>© 2026 Space Era Inc. 지구 온난화 및 환경 종말 기후 대피 가상 안전 교육 시뮬레이터.</p>
+  </footer>
+
+  <!-- 게임 결과 모달 -->
+  <div id="game-modal" class="hidden fixed inset-0 bg-slate-950/95 flex items-center justify-center z-50 p-4">
+    <div id="modal-content" class="bg-slate-900 border border-slate-700 max-w-md w-full rounded-2xl p-8 text-center shadow-2xl">
+      <!-- 동적 렌더링 -->
+    </div>
+  </div>
+
+  <script>
+    // --- 게임 상수 및 초기 데이터 ---
+    const STOCKS_DATA = [
+      { id: 'teslon', name: '테슬론 (TESN)', price: 150000, minPrice: 20000, maxPrice: 1500000, change: 0, history: [150000, 145000, 152000, 150000], desc: '전기차 및 재사용 성간 로켓 설계 주도 기업' },
+      { id: 'nvidi', name: '엔비디 (NVID)', price: 420000, minPrice: 50000, maxPrice: 3500000, change: 0, history: [420000, 410000, 425000, 420000], desc: '우주 궤도 계산용 AI 연산 반도체 독점 기업' },
+      { id: 'spacey', name: '스페이스Y (SPCY)', price: 85000, minPrice: 10000, maxPrice: 900000, change: 0, history: [85000, 88000, 84000, 85000], desc: '지구 저궤도 소형 위성망 인터넷 서비스망 구축' },
+      { id: 'metaverse', name: '메타버스X (METX)', price: 110000, minPrice: 15000, maxPrice: 1100000, change: 0, history: [110000, 108000, 115000, 110000], desc: '피난 우주선 속 이주민들을 위한 가상 현실 솔루션' },
+      { id: 'neural', name: '뉴럴링크S (NEUR)', price: 230000, minPrice: 30000, maxPrice: 2000000, change: 0, history: [230500, 228000, 235000, 230000], desc: '로봇 원격 무선 조종 브레인 링크 칩셋 제조사' },
+      { id: 'applet', name: '애플릿 (APPL)', price: 180000, minPrice: 40000, maxPrice: 1200000, change: 0, history: [180000, 182000, 178000, 180000], desc: '모든 행성 개척 기지 전용 단말기 개발' },
+      { id: 'solarenergy', name: '솔라에너지 (SOLR)', price: 55000, minPrice: 8000, maxPrice: 500000, change: 0, history: [55000, 53000, 56000, 55000], desc: '우주 태양광 집열판 및 지구 탄소 중립화 핵심 전력망' },
+      { id: 'oasisbio', name: '오아시스바이오 (OASB)', price: 135000, minPrice: 20000, maxPrice: 1400000, change: 0, history: [135000, 137000, 133000, 135000], desc: '화성 먼지 토양 속에서 재배 가능한 미생물 및 작물 연구' },
+      { id: 'starlink', name: '스타링크네트 (SLNK)', price: 95000, minPrice: 15000, maxPrice: 800000, change: 0, history: [95000, 93000, 97000, 95000], desc: '행성 간 실시간 고속 양자 통신 네트워크 인프라 구축' },
+      { id: 'quantum', name: '퀀텀컴퓨팅 (QNTM)', price: 310000, minPrice: 45000, maxPrice: 3000000, change: 0, history: [310000, 315000, 305000, 310000], desc: '테라포밍 시뮬레이션을 전담하는 차세대 양자 슈퍼컴퓨터 개발' }
+    ];
+
+    const COIN_PREFIXES = ['골드', '실버', '갤럭시', '네오', '아스트로', '스타', '퀀텀', '메타', '루나', '에코', '화성', '태양', '성운', '행성', '블랙홀', '스파크', '나노', '티탄', '헬륨', '크리스탈'];
+    const COIN_MIDDLES = ['더스트', '에너지', '코어', '네트워크', '해시', '링크', '셀', '스피어', '윈드', '벨트'];
+    const COIN_SUFFIXES = ['코인', '토큰', '체인', '프로토콜', '노드', '파이', '비트', '블록', '게이트', '마인'];
+
+    function generate100Cryptos() {
+      const cryptos = [];
+      let idCounter = 1;
+      for (let i = 0; i < COIN_PREFIXES.length; i++) {
+        for (let j = 0; j < 5; j++) {
+          const name = `${COIN_PREFIXES[i]} ${COIN_MIDDLES[j]} ${COIN_SUFFIXES[(i + j) % 10]}`;
+          const symbol = `${COIN_PREFIXES[i][0]}${COIN_MIDDLES[j][0]}${COIN_SUFFIXES[(i + j) % 10][0]}-${idCounter}`.toUpperCase();
+          const basePrice = Math.floor(Math.random() * 80000) + 100;
+          cryptos.push({
+            id: `coin_${idCounter}`, name: `${name} (${symbol})`, price: basePrice, minPrice: Math.ceil(basePrice * 0.05), maxPrice: basePrice * 25, change: 0, history: [basePrice, Math.floor(basePrice * 1.05), Math.floor(basePrice * 0.95), basePrice]
+          });
+          idCounter++;
+        }
+      }
+      return cryptos;
+    }
+
+    const INITIAL_JOBS = [
+      { id: 'cvs', name: '편의점 야간 알바', pay: 12000, energyCost: 10, cooldown: 1000, desc: '소소하지만 확실한 첫 걸음' },
+      { id: 'delivery', name: '쿠팡 심야 배송', pay: 55000, energyCost: 25, cooldown: 2000, desc: '몸은 고되지만 쏠쏠한 벌이' },
+      { id: 'coding', name: '외주 웹사이트 제작', pay: 350000, energyCost: 45, cooldown: 4000, desc: '정신을 갉아먹는 밤샘 코딩' }
+    ];
+
+    const COMPANIES_DATA = [
+      { id: 1, name: '스타트업 연구소', cost: 5000000, desc: '기초 과학 연구실을 꾸려 우주 개척의 돛을 올립니다.', buff: '매초 과학 포인트 +2 패시브 획득', scienceRate: 2, donationBuff: 0 },
+      { id: 2, name: '그린에너지 연구소', cost: 15000000, desc: '지구의 에너지를 순수 무탄소 에너지로 전환해 멸망 수치를 억제합니다.', buff: '지구 멸망 기부 효율 20% 상승', scienceRate: 4, donationBuff: 0.2 },
+      { id: 3, name: '로봇 정밀 생산공장', cost: 35000000, desc: '테라포밍 핵심 로봇을 정교하게 양산하기 시작합니다.', buff: '엔지니어의 로봇 자동 조립 제작 속도 대폭 개선', scienceRate: 6, donationBuff: 0.2 },
+      { id: 4, name: '인공지능 네트워크 사옥', cost: 75000000, desc: '차세대 인공지능이 자동 연구 및 최적화를 주도합니다.', buff: '연구원 고용 효율 2배 상승', scienceRate: 12, donationBuff: 0.3 },
+      { id: 5, name: '성간 로켓 건조기지', cost: 150000000, desc: '초대형 수송선 스타쉽을 직접 대량 생산할 기지를 구축합니다.', buff: '로켓 건조 비용 15% 감소', scienceRate: 20, donationBuff: 0.4 },
+      { id: 6, name: '달 표면 자원광업 기지', cost: 300000000, desc: '달의 헬륨-3 자원을 채굴하여 회사 자금을 매초 자동 수급합니다.', buff: '매초 자금 +₩500,000 자동 보조금 지급', scienceRate: 35, donationBuff: 0.5 },
+      { id: 7, name: '화성 테라포밍 전초기지', cost: 750000000, desc: '화성의 붉은 대기를 인류가 숨쉴 수 있는 청정 대기로 테라포밍하기 시작합니다.', buff: '로봇 테라포밍 파견 효율 2배', scienceRate: 60, donationBuff: 0.6 },
+      { id: 8, name: '궤도 도킹 우주 정거장 링', cost: 1500000000, desc: '우주선들이 이탈 및 접안을 신속하게 할 수 있는 대규모 플랫폼입니다.', buff: '인류 구조 속도 1.5배 증가', scienceRate: 100, donationBuff: 0.8 },
+      { id: 9, name: '외계 행성 신물질 연구 센터', cost: 4000000000, desc: '성간 이동을 획기적으로 줄여줄 워프 신물질을 연구합니다.', buff: '연구원 매초 과학 생산량 3배 증가', scienceRate: 200, donationBuff: 1.0 },
+      { id: 10, name: '은하 구출 연합 최고 의회', cost: 10000000000, desc: '마침내 우주 인류 전체의 지도자가 되어 연합 정부를 선언합니다.', buff: '지구 멸망 완전 억제 제어 가능 및 영광의 엔딩', scienceRate: 500, donationBuff: 2.0 }
+    ];
+
+    const PLANETS_DATA = [
+      { id: 'mars', name: '화성 (Mars)', distance: '2억 2500만 km', reqRobots: 20, reqRockets: 1, capacity: 10000000, explored: 0, colonists: 0, desc: '붉은 먼지의 황량한 이웃 행성. 가장 현실적인 첫 기지입니다.' },
+      { id: 'titan', name: '타이탄 (Titan)', distance: '14억 km', reqRobots: 120, reqRockets: 5, capacity: 30000000, explored: 0, colonists: 0, desc: '메탄 비가 내리는 토성의 최대 위성. 우주 방사선에서 매우 안전합니다.' },
+      { id: 'kepler', name: '케플러-186f (Kepler)', distance: '500 광년', reqRobots: 600, reqRockets: 20, capacity: 60000000, explored: 0, colonists: 0, desc: '물과 푸른 평원이 존재하는 기적의 생명체 정착 구역입니다.' }
+    ];
+
+    // --- 게임 전역 상태 (Global State) ---
+    let state = {
+      cash: 30000,
+      energy: 100,
+      jobCooldowns: {},
+      luckyBoxCount: 0,
+      userStocks: {},
+      userCryptos: {},
+      ownedCompanyTiers: [],
+      sciencePoints: 0,
+      robots: 0,
+      rockets: 0,
+      researchers: 0,
+      engineers: 0,
+      earthDoom: 0,
+      totalRescued: 0,
+      activePlanets: JSON.parse(JSON.stringify(PLANETS_DATA)),
+      activeTab: 'jobs', // jobs | invest | company | space
+      stocks: JSON.parse(JSON.stringify(STOCKS_DATA)),
+      cryptos: generate100Cryptos(),
+      cryptoSearch: '',
+      gameStatus: 'playing', // playing | win | lose
+      logs: [
+        { id: 1, text: '기후 위기로 지구의 남은 시간이 위태롭습니다! 열심히 자금을 벌어 우주 기업 연합을 세우세요.', type: 'danger' },
+        { id: 2, text: '[업데이트] 멸망 시계 속도가 3배 더 느려졌으며, 지구 정화 기부 활동이 추가되었습니다!', type: 'success' }
+      ]
+    };
+
+    let gameLoopInterval;
+
+    // --- 상태 조작 유틸리티 ---
+    function addLog(text, type = 'info') {
+      state.logs.unshift({ id: Date.now() + Math.random(), text, type });
+      if(state.logs.length > 20) state.logs.pop();
+      renderLogs();
+    }
+
+    function formatNumber(num) {
+      return num.toLocaleString();
+    }
+
+    // SVG 차트 그리기 헬퍼
+    function renderSvgChart(history, isPositive) {
+      const min = Math.min(...history);
+      const max = Math.max(...history);
+      const diff = max - min || 1;
+      const points = history.map((val, idx) => {
+        const x = (idx / (history.length - 1)) * 100;
+        const y = 35 - ((val - min) / diff) * 30;
+        return `${x},${y}`;
+      }).join(' ');
+
+      const color = isPositive ? '#10b981' : '#f43f5e';
+      return `
+        <svg class="w-full h-full" viewBox="0 0 100 40" preserveAspectRatio="none">
+          <polyline fill="none" stroke="${color}" stroke-width="2.5" points="${points}" />
+        </svg>
+      `;
+    }
+
+    // --- 렌더링 함수들 ---
+
+    function renderHeader() {
+      // 지구 위협도 바
+      const doomEl = document.getElementById('doom-text');
+      doomEl.innerText = `지구 위기 위협도: ${state.earthDoom.toFixed(2)}%`;
+      doomEl.className = state.earthDoom > 80 ? "text-red-500 animate-pulse font-bold text-xs" : "text-amber-400 font-bold text-xs";
+      
+      const doomBar = document.getElementById('doom-bar');
+      doomBar.style.width = `${state.earthDoom}%`;
+      doomBar.className = `h-full transition-all duration-300 ${state.earthDoom > 80 ? 'bg-red-600 animate-pulse' : 'bg-red-500'}`;
+
+      // 구조자 수
+      document.getElementById('rescued-text').innerText = `우주 이주민: ${(state.totalRescued / 1000000).toFixed(2)}M / 100M 명`;
+      document.getElementById('rescued-bar').style.width = `${Math.min(100, (state.totalRescued / 100000000) * 100)}%`;
+
+      // 자금 및 에너지
+      document.getElementById('cash-text').innerText = `₩${formatNumber(state.cash)}`;
+      document.getElementById('energy-text').innerText = `작업 에너지 ${Math.floor(state.energy)}/100`;
+      document.getElementById('energy-bar').style.width = `${state.energy}%`;
+
+      // 직함 업데이트
+      const maxTier = state.ownedCompanyTiers.length > 0 ? Math.max(...state.ownedCompanyTiers) : 0;
+      let titleDesc = '💼 시드머니를 구하는 아르바이트생';
+      if(maxTier > 0) {
+        const comp = COMPANIES_DATA.find(c => c.id === maxTier);
+        titleDesc = `👑 연합 소유주 (최대 ${comp.name})`;
+      }
+      document.getElementById('header-title-desc').innerText = titleDesc;
+    }
+
+    function renderNavButtons() {
+      const navContainer = document.getElementById('nav-buttons-container');
+      const tabs = [
+        { id: 'jobs', icon: '💼', title: '아르바이트 (알바)', sub: '초기 자금', subColor: 'text-slate-400' },
+        { id: 'invest', icon: '📈', title: '대규모 금융 투자', sub: '110종', subColor: 'text-emerald-400 font-bold' },
+        { id: 'company', icon: '🏢', title: '10대 기업 경영인', sub: '10단계', subColor: 'text-amber-400' },
+        { id: 'space', icon: '🛸', title: '은하 방주 탑승단', sub: '인류 이주', subColor: 'text-blue-400' },
+      ];
+
+      let html = `<h3 class="text-xs font-black text-slate-500 uppercase tracking-widest mb-2">🎮 성장 지휘통제실</h3>`;
+      
+      tabs.forEach(tab => {
+        const isActive = state.activeTab === tab.id;
+        const activeClass = isActive ? 'bg-slate-800 text-cyan-400 border-l-4 border-cyan-400' : 'hover:bg-slate-800/40 text-slate-100';
+        html += `
+          <button onclick="changeTab('${tab.id}')" class="w-full py-3 px-4 rounded-lg font-bold text-left transition flex items-center justify-between ${activeClass}">
+            <span>${tab.icon} ${tab.title}</span>
+            <span class="text-xs bg-slate-950 px-1.5 py-0.5 rounded ${tab.subColor}">${tab.sub}</span>
+          </button>
+        `;
+      });
+      navContainer.innerHTML = html;
+    }
+
+    function renderLogs() {
+      const container = document.getElementById('logs-container');
+      container.innerHTML = state.logs.map(log => {
+        let statusStyle = 'bg-slate-800 text-slate-300';
+        if (log.type === 'success') statusStyle = 'bg-emerald-950 text-emerald-400 border border-emerald-900/60';
+        if (log.type === 'warning') statusStyle = 'bg-amber-950 text-amber-400 border border-amber-900/60';
+        if (log.type === 'danger') statusStyle = 'bg-red-950 text-red-400 border border-red-900/60';
+        if (log.type === 'info') statusStyle = 'bg-blue-950 text-blue-400 border border-blue-900/60';
+        return `<div class="p-2.5 rounded-lg leading-relaxed ${statusStyle}">${log.text}</div>`;
+      }).join('');
+      
+      // Update Right Sidebar Stats
+      document.getElementById('info-companies').innerText = `${state.ownedCompanyTiers.length}개 법인`;
+      document.getElementById('info-science').innerText = `${formatNumber(state.sciencePoints)} SP`;
+      document.getElementById('info-engineers').innerText = `${state.engineers}명 대기`;
+    }
+
+    function renderCenterPanel() {
+      const container = document.getElementById('center-panel');
+      if(state.activeTab === 'jobs') container.innerHTML = getJobsTabHtml();
+      else if(state.activeTab === 'invest') renderInvestTab(container);
+      else if(state.activeTab === 'company') container.innerHTML = getCompanyTabHtml();
+      else if(state.activeTab === 'space') container.innerHTML = getSpaceTabHtml();
+    }
+
+    // --- 탭 HTML 생성기 ---
+    function getJobsTabHtml() {
+      let jobsHtml = INITIAL_JOBS.map(job => {
+        const isCooling = state.jobCooldowns[job.id];
+        const btnClass = isCooling ? 'bg-slate-900 text-slate-600 cursor-not-allowed' : 'bg-cyan-600 hover:bg-cyan-500 text-white';
+        const btnText = isCooling ? '근무 진행...' : '근무 개시';
+        const disabled = isCooling || state.energy < job.energyCost ? 'disabled' : '';
+
+        return `
+          <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 hover:border-slate-700 transition flex items-center justify-between">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-slate-200 text-sm">${job.name}</span>
+                <span class="text-xs text-amber-400 font-extrabold">₩${formatNumber(job.pay)}</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">${job.desc}</p>
+              <div class="flex items-center gap-2 mt-2 text-[10px] text-emerald-400">
+                <span>⚡ 소모 에너지: ${job.energyCost}</span>
+                <span>•</span>
+                <span>⏱ 대기시간: ${job.cooldown / 1000}초</span>
+              </div>
+            </div>
+            <button onclick="doJob('${job.id}')" ${disabled} class="px-4 py-2 rounded-lg font-bold text-xs transition ${btnClass}">
+              ${btnText}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="bg-slate-900/70 p-5 rounded-xl border border-slate-800 flex flex-col gap-4">
+          <div>
+            <h2 class="text-lg font-black flex items-center gap-2 text-slate-100"><span>💼</span> 민간 노동 현장</h2>
+            <p class="text-xs text-slate-400 mt-1">지구에서 성실히 노동하여 미래 주식이나 기업 인수를 위한 기반 시드 자금을 구축하세요.</p>
+          </div>
+          <div class="flex flex-col gap-3">${jobsHtml}</div>
+        </div>
+      `;
+    }
+
+    function renderInvestTab(container) {
+      // 뼈대 생성 (최초 1회만 생성하여 input 포커스 유지)
+      if(!document.getElementById('invest-stocks-container')) {
+        container.innerHTML = `
+          <div class="bg-slate-900/70 p-5 rounded-xl border border-slate-800 flex flex-col gap-4">
+            <div>
+              <h3 class="text-xs font-black text-slate-400 tracking-widest mb-3 uppercase flex items-center gap-1">
+                <span>📈</span> 우주 선도 혁신 주식 (10선)
+              </h3>
+              <div id="invest-stocks-container" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+            </div>
+            <div class="border-t border-slate-800 pt-4">
+              <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-3">
+                <h3 class="text-xs font-black text-slate-400 tracking-widest uppercase flex items-center gap-1">
+                  <span>🪙</span> 가상자산 고대역 마켓 (100종 특화)
+                </h3>
+                <input type="text" id="crypto-search-input" placeholder="코인 검색 (예: 갤럭시, 헬륨)..." 
+                       oninput="handleCryptoSearch(event)" value="${state.cryptoSearch}"
+                       class="bg-slate-950 border border-slate-800 rounded-lg py-1 px-3 text-xs focus:outline-none focus:border-cyan-500 w-full md:w-52 text-slate-200" />
+              </div>
+              <div id="invest-cryptos-container" class="bg-slate-950 p-2.5 rounded-xl border border-slate-850 max-h-[400px] overflow-y-auto flex flex-col gap-2 scrollbar-thin">
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // 1. 주식 렌더링
+      const stocksHtml = state.stocks.map(stock => {
+        const owned = state.userStocks[stock.id] || 0;
+        const changeStr = stock.change >= 0 ? `▲ +${stock.change}%` : `▼ ${stock.change}%`;
+        const changeColor = stock.change >= 0 ? 'text-emerald-400' : 'text-rose-400';
+        return `
+          <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-850 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex justify-between items-start">
+                <div>
+                  <h4 class="font-bold text-xs text-slate-200">${stock.name}</h4>
+                  <p class="text-[10px] text-slate-500 font-bold">보유량: <span class="text-cyan-400 font-mono">${owned}</span>주</p>
+                </div>
+                <div class="text-right">
+                  <span class="text-xs font-mono font-bold block">₩${formatNumber(stock.price)}</span>
+                  <span class="text-[10px] font-mono font-bold ${changeColor}">${changeStr}</span>
+                </div>
+              </div>
+              <div class="h-6 bg-slate-900/70 rounded mt-1.5 overflow-hidden">
+                ${renderSvgChart(stock.history, stock.change >= 0)}
+              </div>
+            </div>
+            <div class="flex flex-col gap-1.5 text-[10px] bg-slate-900 p-2 rounded-lg border border-slate-800">
+              <div class="grid grid-cols-2 gap-1.5">
+                <button onclick="buyStock('${stock.id}')" class="bg-emerald-950 hover:bg-emerald-900 text-emerald-400 font-bold py-1 rounded transition text-center">매수 (1주)</button>
+                <button onclick="buyMaxStock('${stock.id}')" ${state.cash < stock.price ? 'disabled' : ''} class="bg-teal-950 hover:bg-teal-900 text-teal-300 font-bold py-1 rounded transition text-center disabled:opacity-30">최대 매수</button>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button onclick="sellStock('${stock.id}')" ${owned <= 0 ? 'disabled' : ''} class="bg-red-950 hover:bg-red-900 text-red-400 font-bold py-1 rounded transition text-center disabled:opacity-30">매도 (1주)</button>
+                <button onclick="sellAllStock('${stock.id}')" ${owned <= 0 ? 'disabled' : ''} class="bg-rose-950 hover:bg-rose-900 text-rose-300 font-extrabold py-1 rounded transition text-center disabled:opacity-30">전부 매도</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('invest-stocks-container').innerHTML = stocksHtml;
+
+      // 2. 코인 렌더링
+      const filteredCryptos = state.cryptos.filter(coin => coin.name.toLowerCase().includes(state.cryptoSearch.toLowerCase()));
+      let cryptosHtml = '';
+      if(filteredCryptos.length === 0) {
+        cryptosHtml = `<p class="text-xs text-slate-500 text-center py-6">검색 필터와 일치하는 코인이 시장에 없습니다.</p>`;
+      } else {
+        cryptosHtml = filteredCryptos.map(coin => {
+          const owned = state.userCryptos[coin.id] || 0;
+          const changeStr = coin.change >= 0 ? `+${coin.change}%` : `${coin.change}%`;
+          const changeColor = coin.change >= 0 ? 'text-emerald-400' : 'text-rose-400';
+          return `
+            <div class="bg-slate-900/60 p-3 rounded-lg border border-slate-850 hover:border-slate-800 transition flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div class="flex-1 min-w-0">
+                <span class="font-bold text-xs text-slate-200 block truncate">${coin.name}</span>
+                <span class="text-[10px] text-slate-500 font-bold">보유량: <span class="text-cyan-400 font-mono">${owned}</span>개</span>
+              </div>
+              <div class="text-right min-w-[100px]">
+                <span class="text-xs font-mono font-bold block">₩${formatNumber(coin.price)}</span>
+                <span class="text-[10px] font-mono font-bold ${changeColor}">${changeStr}</span>
+              </div>
+              <div class="flex flex-wrap gap-1 md:justify-end text-[10px]">
+                <button onclick="buyCrypto('${coin.id}')" class="bg-emerald-950 hover:bg-emerald-900 text-emerald-400 font-bold px-2.5 py-1 rounded transition">매수</button>
+                <button onclick="buyMaxCrypto('${coin.id}')" ${state.cash < coin.price ? 'disabled' : ''} class="bg-teal-950 hover:bg-teal-900 text-teal-300 font-bold px-2.5 py-1 rounded transition disabled:opacity-30">최대 매수</button>
+                <button onclick="sellCrypto('${coin.id}')" ${owned <= 0 ? 'disabled' : ''} class="bg-red-950 hover:bg-red-900 text-red-400 font-bold px-2.5 py-1 rounded transition disabled:opacity-30">매도</button>
+                <button onclick="sellAllCrypto('${coin.id}')" ${owned <= 0 ? 'disabled' : ''} class="bg-rose-950 hover:bg-rose-900 text-rose-300 font-extrabold px-2.5 py-1 rounded transition disabled:opacity-30">전부 매도</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      document.getElementById('invest-cryptos-container').innerHTML = cryptosHtml;
+    }
+
+    function getCompanyTabHtml() {
+      const companiesHtml = COMPANIES_DATA.map(comp => {
+        const isBought = state.ownedCompanyTiers.includes(comp.id);
+        const cardClass = isBought ? 'bg-indigo-950/40 border-indigo-700/60' : 'bg-slate-950 border-slate-800 hover:border-slate-700';
+        const btnClass = isBought ? 'bg-indigo-900/40 text-indigo-400 cursor-not-allowed' : 'bg-amber-500 hover:bg-amber-400 text-slate-950';
+        const btnText = isBought ? '✓ 인수 계약 승인 완료' : `인수/설립 추진 (₩${formatNumber(comp.cost)})`;
+
+        return `
+          <div class="p-4 rounded-xl border transition flex flex-col justify-between gap-2.5 ${cardClass}">
+            <div class="flex justify-between items-start gap-4">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs bg-slate-800 text-amber-400 font-extrabold px-1.5 py-0.5 rounded">Tiers ${comp.id}</span>
+                  <h4 class="font-extrabold text-sm text-slate-200">${comp.name}</h4>
+                </div>
+                <p class="text-xs text-slate-400 mt-1">${comp.desc}</p>
+                <span class="text-[10px] text-cyan-400 font-semibold block mt-1">✨ 효과: ${comp.buff}</span>
+              </div>
+              <span class="text-xs font-black text-amber-400 shrink-0">₩${formatNumber(comp.cost)}</span>
+            </div>
+            <button onclick="purchaseCompany(${comp.id})" ${isBought ? 'disabled' : ''} class="w-full py-1.5 rounded text-xs font-bold transition ${btnClass}">
+              ${btnText}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      let productionHtml = '';
+      if(state.ownedCompanyTiers.length > 0) {
+        productionHtml = `
+          <div class="border-t border-slate-800 pt-4 flex flex-col gap-3">
+            <h3 class="text-xs font-black text-slate-400 tracking-wider">🛠 본사 자동 생산 공정 제어</h3>
+            <div class="grid grid-cols-2 gap-3 text-xs text-slate-400">
+              <div class="bg-slate-950 p-3 rounded-lg text-center border border-slate-850">
+                <span>🤖 테라포밍 로봇 현황</span>
+                <strong class="text-base text-blue-400 block font-bold">${formatNumber(state.robots)} 대</strong>
+              </div>
+              <div class="bg-slate-950 p-3 rounded-lg text-center border border-slate-850">
+                <span>🛸 성간 기함 스타쉽</span>
+                <strong class="text-base text-amber-400 block font-bold">${formatNumber(state.rockets)} 기</strong>
+              </div>
+            </div>
+            <div class="flex flex-col gap-2">
+              <div class="bg-slate-950 p-3 rounded-lg border border-slate-850 flex justify-between items-center text-xs">
+                <div>
+                  <strong class="text-slate-200 block">정규 연구원 (보유: ${state.researchers}명)</strong>
+                  <span class="text-[10px] text-slate-500">매초 과학 자산 (+2 SP 생산)</span>
+                </div>
+                <button onclick="hireStaff('researcher')" class="bg-indigo-950 hover:bg-indigo-900 text-indigo-300 px-3 py-1.5 rounded font-bold">고용</button>
+              </div>
+              <div class="bg-slate-950 p-3 rounded-lg border border-slate-850 flex justify-between items-center text-xs">
+                <div>
+                  <strong class="text-slate-200 block">설계 엔지니어 (보유: ${state.engineers}명)</strong>
+                  <span class="text-[10px] text-slate-500">매초 자금을 소각해 로봇 자동 조립</span>
+                </div>
+                <button onclick="hireStaff('engineer')" class="bg-indigo-950 hover:bg-indigo-900 text-indigo-300 px-3 py-1.5 rounded font-bold">고용</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <button onclick="buildRobotManual()" class="bg-slate-800 hover:bg-slate-750 text-slate-200 py-2 rounded font-bold">🤖 로봇 수동 제작 (10 SP)</button>
+              <button onclick="buildRocketManual()" class="bg-slate-800 hover:bg-slate-750 text-slate-200 py-2 rounded font-bold">🚀 우주선 수동 제작 (150 SP)</button>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="bg-slate-900/70 p-5 rounded-xl border border-slate-800 flex flex-col gap-4">
+          <div>
+            <h2 class="text-lg font-black flex items-center gap-2 text-slate-100"><span>🏢</span> 10대 우주 하이테크 법인 인수</h2>
+            <p class="text-xs text-slate-400 mt-1">모든 자금을 바탕으로 연구, 조립, 융합 능력을 고도화할 다양한 규모의 계열사 기지를 차례대로 인수하세요.</p>
+          </div>
+          <div class="flex flex-col gap-3.5 max-h-[400px] overflow-y-auto pr-1 scrollbar-thin">${companiesHtml}</div>
+          ${productionHtml}
+        </div>
+      `;
+    }
+
+    function getSpaceTabHtml() {
+      const planetsHtml = state.activePlanets.map(planet => {
+        const isReady = planet.explored >= 100;
+        const exploredPercent = Math.min(100, planet.explored);
+        const colPercent = Math.min(100, (planet.colonists / planet.capacity) * 100);
+        return `
+          <div class="bg-slate-950 p-4 rounded-xl border border-slate-850 flex flex-col gap-3">
+            <div>
+              <div class="flex justify-between items-center">
+                <h4 class="font-extrabold text-sm text-cyan-400">${planet.name}</h4>
+                <span class="text-[10px] text-slate-500">거리: ${planet.distance}</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">${planet.desc}</p>
+            </div>
+            <div class="bg-slate-900 p-3 rounded-lg border border-slate-850 text-xs flex flex-col gap-2">
+              <div>
+                <div class="flex justify-between text-[11px] mb-1">
+                  <span class="text-slate-400">행성 개척도</span>
+                  <span class="font-bold text-blue-400">${exploredPercent}%</span>
+                </div>
+                <div class="w-full bg-slate-850 h-2 rounded-full overflow-hidden">
+                  <div class="bg-blue-400 h-full transition-all" style="width: ${exploredPercent}%"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-[11px] mb-1">
+                  <span class="text-slate-400">이주 완료 시민</span>
+                  <span class="font-bold text-emerald-400">${(planet.colonists / 1000000).toFixed(2)}M / ${(planet.capacity / 1000000).toFixed(0)}M 명</span>
+                </div>
+                <div class="w-full bg-slate-850 h-2 rounded-full overflow-hidden">
+                  <div class="bg-emerald-400 h-full transition-all" style="width: ${colPercent}%"></div>
+                </div>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <button onclick="sendRobotsToPlanet('${planet.id}')" ${state.robots <= 0 || isReady ? 'disabled' : ''} class="bg-indigo-900 hover:bg-indigo-800 text-white font-bold py-2 rounded transition disabled:opacity-40">🤖 개척 로봇 전송</button>
+              <button onclick="launchColonists('${planet.id}')" ${!isReady || state.rockets <= 0 ? 'disabled' : ''} class="bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-2 rounded transition disabled:opacity-40">🚀 방주 우주선 출격</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="bg-slate-900/70 p-5 rounded-xl border border-slate-800 flex flex-col gap-4">
+          <div>
+            <h2 class="text-lg font-black flex items-center gap-2 text-slate-100"><span>🪐</span> 행성 테라포밍 및 우주 개척</h2>
+            <p class="text-xs text-slate-400 mt-1">테라포밍 로봇을 보내 환경을 100% 개척한 뒤 성간 기함을 통해 인류를 은하 문명으로 옮겨 타십시오.</p>
+          </div>
+          <div class="flex flex-col gap-4">${planetsHtml}</div>
+        </div>
+      `;
+    }
+
+    function renderModal() {
+      const modal = document.getElementById('game-modal');
+      const content = document.getElementById('modal-content');
+      if(state.gameStatus === 'playing') {
+        modal.classList.add('hidden');
+        return;
+      }
+      
+      modal.classList.remove('hidden');
+      if(state.gameStatus === 'win') {
+        content.innerHTML = `
+          <div class="text-6xl mb-4">🌌🏆✨</div>
+          <h2 class="text-3xl font-black text-cyan-400 mb-2">인류 수호자 등극!</h2>
+          <p class="text-slate-300 text-sm mb-6 leading-relaxed">
+            축하합니다! 당신은 지구 기후 대종말 이전에 1억 명의 위대한 지구 난민 승객들을 모두 다른 쾌적한 은하계 행성으로 무사히 대피시켰습니다.
+          </p>
+          <button onclick="restartGame()" class="w-full bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 py-3 rounded-xl font-bold transition text-md shadow-lg">차원의 우주에서 새로 시작하기</button>
+        `;
+      } else {
+        content.innerHTML = `
+          <div class="text-6xl mb-4">🌋🌍☄️</div>
+          <h2 class="text-3xl font-black text-red-500 mb-2">지구 자정선 붕괴...</h2>
+          <p class="text-slate-300 text-sm mb-6 leading-relaxed">
+            지구 기후 위기 통제 수치가 마침내 100%를 초과해 지구가 완전히 소멸했습니다. 더 적극적으로 '지구 복구 기부' 시스템을 활용하세요.
+          </p>
+          <button onclick="restartGame()" class="w-full bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 py-3 rounded-xl font-bold transition text-md shadow-lg">차원의 우주에서 새로 시작하기</button>
+        `;
+      }
+    }
+
+    function updateAllUI() {
+      renderHeader();
+      renderNavButtons();
+      renderLogs();
+      renderCenterPanel();
+      renderModal();
+    }
+
+    // --- 게임 액션 함수들 ---
+    window.changeTab = (tabId) => {
+      state.activeTab = tabId;
+      updateAllUI();
+    };
+
+    window.handleCryptoSearch = (e) => {
+      state.cryptoSearch = e.target.value;
+      if(state.activeTab === 'invest') renderCenterPanel();
+    };
+
+    window.doJob = (jobId) => {
+      const job = INITIAL_JOBS.find(j => j.id === jobId);
+      if(!job) return;
+      if(state.energy < job.energyCost) {
+        addLog('에너지가 부족합니다! 잠시 휴식하거나 럭키 박스 음료를 이용하세요.', 'warning');
+        return;
+      }
+      if(state.jobCooldowns[job.id]) return;
+
+      state.energy -= job.energyCost;
+      state.cash += job.pay;
+      addLog(`[근무 성공] ${job.name}을 마쳤습니다. +₩${formatNumber(job.pay)}`, 'success');
+
+      state.jobCooldowns[job.id] = true;
+      updateAllUI();
+      setTimeout(() => {
+        state.jobCooldowns[job.id] = false;
+        if(state.activeTab === 'jobs') updateAllUI();
+      }, job.cooldown);
+    };
+
+    // 주식 액션
+    window.buyStock = (id) => {
+      const stock = state.stocks.find(s => s.id === id);
+      if(state.cash < stock.price) return addLog(`[주식] 잔액 부족!`, 'warning');
+      state.cash -= stock.price;
+      state.userStocks[id] = (state.userStocks[id] || 0) + 1;
+      addLog(`[주식 매수] ${stock.name} 1주 구매!`, 'info');
+      updateAllUI();
+    };
+    window.buyMaxStock = (id) => {
+      const stock = state.stocks.find(s => s.id === id);
+      const amount = Math.floor(state.cash / stock.price);
+      if(amount <= 0) return addLog(`[주식] 잔액 부족!`, 'warning');
+      state.cash -= amount * stock.price;
+      state.userStocks[id] = (state.userStocks[id] || 0) + amount;
+      addLog(`[주식 최대 매수] ${stock.name} ${formatNumber(amount)}주 구매!`, 'success');
+      updateAllUI();
+    };
+    window.sellStock = (id) => {
+      const stock = state.stocks.find(s => s.id === id);
+      const owned = state.userStocks[id] || 0;
+      if(owned <= 0) return;
+      state.cash += stock.price;
+      state.userStocks[id]--;
+      addLog(`[주식 매도] ${stock.name} 1주 판매!`, 'success');
+      updateAllUI();
+    };
+    window.sellAllStock = (id) => {
+      const stock = state.stocks.find(s => s.id === id);
+      const owned = state.userStocks[id] || 0;
+      if(owned <= 0) return;
+      state.cash += owned * stock.price;
+      state.userStocks[id] = 0;
+      addLog(`[주식 전체 매도] ${stock.name} ${formatNumber(owned)}주 전량 매도!`, 'success');
+      updateAllUI();
+    };
+
+    // 코인 액션
+    window.buyCrypto = (id) => {
+      const coin = state.cryptos.find(c => c.id === id);
+      if(state.cash < coin.price) return addLog(`[가상자산] 잔액 부족!`, 'warning');
+      state.cash -= coin.price;
+      state.userCryptos[id] = (state.userCryptos[id] || 0) + 1;
+      addLog(`[가상자산 매수] ${coin.name} 1개 취득!`, 'info');
+      updateAllUI();
+    };
+    window.buyMaxCrypto = (id) => {
+      const coin = state.cryptos.find(c => c.id === id);
+      const amount = Math.floor(state.cash / coin.price);
+      if(amount <= 0) return addLog(`[가상자산] 잔액 부족!`, 'warning');
+      state.cash -= amount * coin.price;
+      state.userCryptos[id] = (state.userCryptos[id] || 0) + amount;
+      addLog(`[가상자산 최대 매수] ${coin.name} ${formatNumber(amount)}개 구매!`, 'success');
+      updateAllUI();
+    };
+    window.sellCrypto = (id) => {
+      const coin = state.cryptos.find(c => c.id === id);
+      const owned = state.userCryptos[id] || 0;
+      if(owned <= 0) return;
+      state.cash += coin.price;
+      state.userCryptos[id]--;
+      addLog(`[가상자산 매도] ${coin.name} 1개 처분!`, 'success');
+      updateAllUI();
+    };
+    window.sellAllCrypto = (id) => {
+      const coin = state.cryptos.find(c => c.id === id);
+      const owned = state.userCryptos[id] || 0;
+      if(owned <= 0) return;
+      state.cash += owned * coin.price;
+      state.userCryptos[id] = 0;
+      addLog(`[가상자산 전체 매도] ${coin.name} ${formatNumber(owned)}개 처분!`, 'success');
+      updateAllUI();
+    };
+
+    // 기타 시스템
+    window.donateForEarth = (type) => {
+      if(type === 'cash') {
+        if(state.cash < 5000000) return addLog('지구 복구 자선단 기부금(₩5,000,000) 부족!', 'warning');
+        state.cash -= 5000000;
+        let reduction = 1.5;
+        state.ownedCompanyTiers.forEach(tier => {
+          const comp = COMPANIES_DATA.find(c => c.id === tier);
+          if(comp) reduction += comp.donationBuff;
+        });
+        state.earthDoom = Math.max(0, state.earthDoom - reduction);
+        addLog(`[지구 복구] 멸망 시계를 -${reduction.toFixed(1)}% 낮췄습니다!`, 'success');
+      } else {
+        if(state.sciencePoints < 80) return addLog('과학 점수(80 SP) 부족!', 'warning');
+        state.sciencePoints -= 80;
+        let reduction = 1.8;
+        state.ownedCompanyTiers.forEach(tier => {
+          const comp = COMPANIES_DATA.find(c => c.id === tier);
+          if(comp) reduction += comp.donationBuff;
+        });
+        state.earthDoom = Math.max(0, state.earthDoom - reduction);
+        addLog(`[지구 복구] 멸망 시계를 -${reduction.toFixed(1)}% 복원했습니다!`, 'success');
+      }
+      updateAllUI();
+    };
+
+    window.openLuckyBox = () => {
+      if(state.cash < 10000) return addLog('럭키 박스 비용(₩10,000) 부족!', 'warning');
+      state.cash -= 10000;
+      state.luckyBoxCount++;
+      const rand = Math.random() * 100;
+      if(rand < 0.6) { state.cash += 60000000; addLog('[초대박] 친환경 특허 이전! ₩60,000,000 획득', 'success'); }
+      else if(rand < 5) { state.cash += 8000000; addLog('[대박] 벤처 투자 유치! ₩8,000,000 획득', 'success'); }
+      else if(rand < 30) { state.energy = 100; addLog('[에너지] 에너지 100% 충전 드링크 획득!', 'info'); }
+      else { state.sciencePoints += 15; addLog('[연구] 아이디어 노트 분석. 15 SP 획득', 'info'); }
+      updateAllUI();
+    };
+
+    window.purchaseCompany = (id) => {
+      const comp = COMPANIES_DATA.find(c => c.id === id);
+      if(state.cash < comp.cost) return addLog('창업 자금 부족!', 'warning');
+      state.cash -= comp.cost;
+      state.ownedCompanyTiers.push(id);
+      addLog(`[경영 확대] ${comp.name} 인수 성공!`, 'success');
+      updateAllUI();
+    };
+
+    window.hireStaff = (type) => {
+      const costFactor = state.ownedCompanyTiers.includes(4) ? 0.7 : 1.0;
+      const cost = type === 'researcher' ? Math.floor(2000000 * costFactor) : Math.floor(5000000 * costFactor);
+      if(state.cash < cost) return addLog('고용 자금 부족!', 'warning');
+      state.cash -= cost;
+      if(type === 'researcher') { state.researchers++; addLog('연구원 고용 완료!', 'success'); }
+      else { state.engineers++; addLog('설계 엔지니어 고용 완료!', 'success'); }
+      updateAllUI();
+    };
+
+    window.buildRobotManual = () => {
+      if(state.cash < 1000000 || state.sciencePoints < 10) return addLog('로봇 제작 자원 부족 (₩1M & 10SP)', 'warning');
+      state.cash -= 1000000; state.sciencePoints -= 10; state.robots++;
+      addLog('테라포밍 로봇 1대 생산 완료', 'success');
+      updateAllUI();
+    };
+
+    window.buildRocketManual = () => {
+      const cost = state.ownedCompanyTiers.includes(5) ? 25500000 : 30000000;
+      if(state.cash < cost || state.sciencePoints < 150) return addLog('로켓 제작 자원 부족', 'warning');
+      state.cash -= cost; state.sciencePoints -= 150; state.rockets++;
+      addLog('스타쉽 1기 건조 완료!', 'success');
+      updateAllUI();
+    };
+
+    window.sendRobotsToPlanet = (id) => {
+      const planet = state.activePlanets.find(p => p.id === id);
+      if(state.robots <= 0) return addLog('파견할 로봇이 없습니다.', 'warning');
+      state.robots--;
+      const eff = (id === 'mars' && state.ownedCompanyTiers.includes(7)) ? 2 : 1;
+      const added = Math.ceil((100 / planet.reqRobots) * eff);
+      planet.explored = Math.min(100, planet.explored + added);
+      if(planet.explored === 100) addLog(`[개척 완료] ${planet.name} 방주 승인 가능!`, 'success');
+      else addLog(`${planet.name} 개척 진행도: ${planet.explored}%`, 'info');
+      updateAllUI();
+    };
+
+    window.launchColonists = (id) => {
+      const planet = state.activePlanets.find(p => p.id === id);
+      if(planet.explored < 100) return addLog('행성이 완전히 개척되지 않았습니다.', 'warning');
+      if(state.rockets <= 0) return addLog('발사할 로켓이 없습니다.', 'warning');
+      state.rockets--;
+      addLog(`[이주 출발] ${planet.name} 방주 발사 완료!`, 'success');
+      updateAllUI();
+    };
+
+    window.restartGame = () => {
+      state = {
+        cash: 30000, energy: 100, jobCooldowns: {}, luckyBoxCount: 0,
+        userStocks: {}, userCryptos: {}, ownedCompanyTiers: [],
+        sciencePoints: 0, robots: 0, rockets: 0, researchers: 0, engineers: 0,
+        earthDoom: 0, totalRescued: 0, activePlanets: JSON.parse(JSON.stringify(PLANETS_DATA)),
+        activeTab: 'jobs', stocks: JSON.parse(JSON.stringify(STOCKS_DATA)),
+        cryptos: generate100Cryptos(), cryptoSearch: '', gameStatus: 'playing',
+        logs: [{ id: 1, text: '새로운 지구 운명, 지금 다시 시작합니다!', type: 'info' }]
+      };
+      updateAllUI();
+    };
+
+    // --- 메인 게임 루프 (1초 마다 실행) ---
+    function gameLoop() {
+      if(state.gameStatus !== 'playing') return;
+
+      // 1. 지구 멸망 위기
+      if(!state.ownedCompanyTiers.includes(10)) {
+        state.earthDoom = Math.min(100, state.earthDoom + 0.05);
+        if(state.earthDoom >= 100) {
+          state.gameStatus = 'lose';
+          addLog('지구 자정선 붕괴...', 'danger');
+        }
+      }
+
+      // 2. 에너지 회복
+      state.energy = Math.min(100, state.energy + 6);
+
+      // 3. 주식 시장 변동 (-9.5% ~ +10.5%)
+      state.stocks.forEach(s => {
+        const changePct = (Math.random() * 20 - 9.5) / 100;
+        let newPrice = Math.floor(s.price * (1 + changePct));
+        newPrice = Math.max(s.minPrice, Math.min(s.maxPrice, newPrice));
+        s.history.push(newPrice);
+        if(s.history.length > 10) s.history.shift();
+        s.price = newPrice;
+        s.change = +(changePct * 100).toFixed(1);
+      });
+
+      // 4. 코인 시장 변동 (-25% ~ +28%)
+      state.cryptos.forEach(c => {
+        const changePct = (Math.random() * 53 - 25) / 100;
+        let newPrice = Math.floor(c.price * (1 + changePct));
+        newPrice = Math.max(c.minPrice, Math.min(c.maxPrice, newPrice));
+        c.history.push(newPrice);
+        if(c.history.length > 10) c.history.shift();
+        c.price = newPrice;
+        c.change = +(changePct * 100).toFixed(1);
+      });
+
+      // 5. 우주 기업 패시브 & 과학 & 로봇 자동 생산
+      if(state.ownedCompanyTiers.includes(6)) state.cash += 500000;
+      
+      let passiveScience = 0;
+      state.ownedCompanyTiers.forEach(id => {
+        const comp = COMPANIES_DATA.find(c => c.id === id);
+        if(comp) passiveScience += comp.scienceRate;
+      });
+      const resMultiplier = state.ownedCompanyTiers.includes(9) ? 6 : 2;
+      state.sciencePoints += passiveScience + (state.researchers * resMultiplier);
+
+      if(state.engineers > 0) {
+        const robotPrice = state.ownedCompanyTiers.includes(3) ? 1000000 : 1500000;
+        const makeable = Math.min(state.engineers, Math.floor(state.sciencePoints / 12));
+        const totalCost = makeable * robotPrice;
+        if(makeable > 0 && state.cash >= totalCost) {
+          state.cash -= totalCost;
+          state.sciencePoints -= makeable * 12;
+          state.robots += makeable;
+        }
+      }
+
+      // 6. 구출 시뮬레이션
+      let newlyRescued = 0;
+      const speedMultiplier = state.ownedCompanyTiers.includes(8) ? 1.5 : 1.0;
+      state.activePlanets.forEach(p => {
+        if(p.explored >= 100 && p.colonists < p.capacity) {
+          const speed = Math.floor((p.reqRobots * 6500 + Math.random() * 3000) * speedMultiplier);
+          const remain = p.capacity - p.colonists;
+          const rescue = Math.min(speed, remain);
+          newlyRescued += rescue;
+          p.colonists += rescue;
+        }
+      });
+      if(newlyRescued > 0) {
+        state.totalRescued += newlyRescued;
+        if(state.totalRescued >= 100000000) state.gameStatus = 'win';
+      }
+
+      // 화면 업데이트
+      updateAllUI();
+    }
+
+    // --- 게임 초기화 ---
+    updateAllUI();
+    gameLoopInterval = setInterval(gameLoop, 1000);
+
+  </script>
+</body>
+</html>
